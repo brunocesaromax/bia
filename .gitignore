@@ -38,6 +38,9 @@
 # variáveis de ambiente com credenciais (nunca versionar)
 # obs: client/.env é seguro e permanece versionado (não contém segredos)
 /.env
+# credenciais do projeto n8n (senha do BD e chave de criptografia)
+/n8n/.env
+/n8n/.state
 
 npm-debug.log*
 yarn-debug.log*
