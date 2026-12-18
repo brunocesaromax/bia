@@ -2,6 +2,11 @@
 
 > Status: **PLANEJAMENTO. Nada foi criado na AWS nem no repositório além deste arquivo.**
 > Região: `us-east-2` · Profile AWS CLI: `n8n` · Domínio: `n8n.bcv.dev.br`
+>
+> **Atualização:** o `criar-infra.sh` agora suporta os dois modos (`single` e `queue`, ver `n8n-queue-mode.md`).
+> Onde este documento diz `./criar-infra.sh ligar`, leia **`./criar-infra.sh ligar single`**; `desligar` continua valendo
+> e **não recebe modo**: desliga tudo que estiver ligado, de single ou de queue. `redeploy` e `diag` aceitam o modo e assumem o
+> modo ativo (gravado pelo `ligar`); `6-taskdef`, `7-alb` e `8-service` aceitam o modo e assumem `single` por padrão.
 
 ## 1. Objetivo e escopo
 
@@ -264,7 +269,7 @@ ALB, RDS e EC2 geram custo contínuo: derrubar quando não estiver em uso.
 
 | Risco / pendência | Mitigação |
 |---|---|
-| Senha do BD e chave de criptografia em texto claro na task definition (visíveis no console AWS) | Aceito pela regra do projeto (sem Secrets Manager); `.env` fora do git; template sem segredos |
+| ~~Senha do BD e chave de criptografia em texto claro na task definition~~ (resolvido em 2026-12-13) | Agora ficam no **SSM Parameter Store** (`/n8n/DB_POSTGRESDB_PASSWORD`, `/n8n/N8N_ENCRYPTION_KEY`), referenciados por `secrets` nas task defs; o valor continua vindo do `.env`. Ver `n8n-queue-mode.md` (decisões) e `iam/README.md`. As revisões antigas (texto claro) são apagadas pelo `reaplicar` |
 | RDS PostgreSQL recente pode exigir SSL (`rds.force_ssl`) e o n8n falhar ao conectar | Já incluído `DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED=false`; plano B: parameter group com `rds.force_ssl=0`. Validar no 1º start |
 | Soft limit sem hard limit: vazamento afeta a instância | Monitorar; adicionar `memory` (hard) > 650 se necessário |
 | t3.micro (1 GiB) apertada para uso pesado | Aceito; escalar a instância se necessário |

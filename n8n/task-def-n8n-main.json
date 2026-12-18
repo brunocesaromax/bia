@@ -1,0 +1,51 @@
+{
+  "family": "task-def-n8n-main",
+  "executionRoleArn": "${TASK_EXEC_ROLE_ARN}",
+  "networkMode": "bridge",
+  "requiresCompatibilities": ["EC2"],
+  "containerDefinitions": [
+    {
+      "name": "n8n",
+      "image": "${N8N_IMAGE}",
+      "essential": true,
+      "memoryReservation": 512,
+      "portMappings": [{ "containerPort": 5678, "hostPort": 0, "protocol": "tcp" }],
+      "environment": [
+        { "name": "EXECUTIONS_MODE", "value": "queue" },
+        { "name": "QUEUE_BULL_REDIS_HOST", "value": "${REDIS_ENDPOINT}" },
+        { "name": "QUEUE_BULL_REDIS_PORT", "value": "6379" },
+        { "name": "QUEUE_BULL_REDIS_TLS", "value": "true" },
+        { "name": "OFFLOAD_MANUAL_EXECUTIONS_TO_WORKERS", "value": "true" },
+        { "name": "EXECUTIONS_DATA_PRUNE", "value": "true" },
+        { "name": "EXECUTIONS_DATA_MAX_AGE", "value": "168" },
+        { "name": "DB_TYPE", "value": "postgresdb" },
+        { "name": "DB_POSTGRESDB_HOST", "value": "${RDS_ENDPOINT}" },
+        { "name": "DB_POSTGRESDB_PORT", "value": "5432" },
+        { "name": "DB_POSTGRESDB_DATABASE", "value": "n8n" },
+        { "name": "DB_POSTGRESDB_USER", "value": "${DB_POSTGRESDB_USER}" },
+        { "name": "DB_POSTGRESDB_SSL_REJECT_UNAUTHORIZED", "value": "false" },
+        { "name": "N8N_HOST", "value": "${DOMAIN}" },
+        { "name": "N8N_PORT", "value": "5678" },
+        { "name": "N8N_PROTOCOL", "value": "https" },
+        { "name": "N8N_WEBHOOK_URL", "value": "https://${DOMAIN}/" },
+        { "name": "N8N_EDITOR_BASE_URL", "value": "https://${DOMAIN}/" },
+        { "name": "N8N_PROXY_HOPS", "value": "1" },
+        { "name": "GENERIC_TIMEZONE", "value": "America/Sao_Paulo" },
+        { "name": "TZ", "value": "America/Sao_Paulo" },
+        { "name": "N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS", "value": "true" }
+      ],
+      "secrets": [
+        { "name": "DB_POSTGRESDB_PASSWORD", "valueFrom": "arn:aws:ssm:us-east-2:${ACCOUNT_ID}:parameter/n8n/DB_POSTGRESDB_PASSWORD" },
+        { "name": "N8N_ENCRYPTION_KEY", "valueFrom": "arn:aws:ssm:us-east-2:${ACCOUNT_ID}:parameter/n8n/N8N_ENCRYPTION_KEY" }
+      ],
+      "logConfiguration": {
+        "logDriver": "awslogs",
+        "options": {
+          "awslogs-group": "/ecs/task-def-n8n",
+          "awslogs-region": "us-east-2",
+          "awslogs-stream-prefix": "main"
+        }
+      }
+    }
+  ]
+}
